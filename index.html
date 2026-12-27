@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Travessia — um jogo de reflexão em poucos minutos</title>
+<meta name="description" content="Seis situações do dia a dia para praticar observar pensamentos, considerar outras leituras e escolher um próximo passo. Jogo educativo, sem cadastro.">
+<meta property="og:title" content="Travessia — um jogo de reflexão em poucos minutos">
+<meta property="og:description" content="Jogo educativo de reflexão com seis situações do dia a dia.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--bg:#10202a;--panel:#18303c;--line:#668794;--ink:#ece6d6;--mut:#a9b8bd;--ok:#8fc58a;--no:#e0907a;--em:#e8a95a;--f:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--s:Georgia,"Times New Roman",serif}
+@media(prefers-color-scheme:light){:root{--bg:#f1ecde;--panel:#fffaf0;--line:#776f5d;--ink:#1d2b33;--mut:#4f5f66;--ok:#2f6b3a;--no:#9a3d28;--em:#a8631a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--f);min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:20px 18px 40px}
+h1,h2{font-family:var(--s);font-weight:700;line-height:1.2;margin:.2em 0 .5em}
+h1{font-size:2rem}h2{font-size:1.15rem;color:var(--mut);font-family:var(--f);font-weight:600}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 18px}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.sit{color:var(--mut);margin:0 0 8px}
+.thought{font:700 1.55rem/1.3 var(--s);padding:18px;border-left:4px solid var(--em);background:var(--panel);margin:8px 0 18px}
+.thought.new{border-color:var(--ok)}
+.q{font-weight:600;margin:0 0 10px}
+.opts{display:grid;gap:10px;padding:0;margin:0 0 14px;list-style:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{width:100%;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:13px 14px}
+.opt:hover:not(:disabled){border-color:var(--mut)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok)}.opt.no{border-color:var(--no)}
+.go{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:13px 22px;font-weight:700}
+.alt{background:transparent;border:2px solid var(--line);border-radius:10px;padding:11px 18px}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.fb{background:var(--panel);border-radius:10px;padding:13px 15px;margin:0 0 14px}
+.fb b{color:var(--ok)}.fb.bad b{color:var(--no)}
+.ring{width:180px;height:180px;border-radius:50%;margin:24px auto;background:radial-gradient(circle,var(--em),transparent 70%);border:2px solid var(--em);transform:scale(.55);transition:transform 4s ease-in-out}
+.ring.in{transform:scale(1)}.ring.out{transform:scale(.55);transition-duration:6s}
+@media(prefers-reduced-motion:reduce){.ring,.bar i{transition:none}}
+.cta{text-align:center;font:700 1.5rem var(--s);min-height:2em}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.som-linha{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0 0 12px}
+.som-linha .alt{padding:7px 12px;font-size:.9rem}
+.copy-manual{background:var(--panel);border-radius:10px;padding:12px;margin:12px 0}
+.copy-manual textarea{display:block;width:100%;margin-top:8px;padding:10px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;font:inherit}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.res div{background:var(--panel);border-radius:10px;padding:12px;text-align:center}
+.res strong{display:block;font:700 1.6rem var(--s)}
+details{margin-top:26px;color:var(--mut);font-size:.92rem}
+summary{cursor:pointer;color:var(--ink)}
+footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:var(--mut);font-size:.88rem}
+footer a,details a{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<div id="app"></div>
+<details>
+<summary>Ideias e referências por trás do jogo</summary>
+<p>As atividades são inspiradas em ferramentas estudadas em diferentes abordagens: observar um pensamento como interpretação, considerar alternativas e escolher uma ação possível. O jogo simplifica essas ideias para fins educativos; ele próprio não foi avaliado como intervenção, não mede saúde mental e não substitui avaliação ou acompanhamento profissional.</p>
+<ul>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10440210/" target="_blank" rel="noopener noreferrer">Ezawa &amp; Hollon (2023): revisão metanalítica sobre reestruturação cognitiva e resultados em psicoterapia</a>.</li>
+<li><a href="https://www.jmir.org/2022/8/e39182/" target="_blank" rel="noopener noreferrer">Han &amp; Kim (2022): revisão sistemática e metanálise de ACT pela internet e processos como defusão</a>.</li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/17184887/" target="_blank" rel="noopener noreferrer">Cuijpers et al. (2007): metanálise de ativação comportamental para depressão</a>.</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10741869/" target="_blank" rel="noopener noreferrer">Bentley et al. (2023): revisão sistemática de práticas respiratórias para estresse e ansiedade; os protocolos estudados variam, e os resultados não comprovam efeito desta pausa breve</a>.</li>
+</ul>
+<p>A pausa é opcional. Ela não é tratamento: respire sem forçar, retome seu ritmo natural ou pule se não for confortável.</p>
+<p>Este é um jogo educativo, não tratamento nem diagnóstico. Os cenários são exemplos; se algum deles não for adequado para você, pule a situação.</p>
+</details>
+<details>
+<summary>Privacidade e compartilhamento</summary>
+<p>Responsável pelo tratamento dos dados do jogo: Pedro Alexandre Miorini dos Santos. Contato de privacidade: <a href="mailto:pedromiorini@gmail.com">pedromiorini@gmail.com</a>.</p>
+<p>O jogo não pede nome, e-mail, login nem relatos pessoais. As respostas ficam na memória desta página durante a partida; o código não as envia automaticamente a um servidor. O melhor resultado de partidas completas, sem situações puladas, fica no armazenamento local deste navegador, associado à origem (site) em que o jogo estiver aberto, até ser substituído por um resultado maior ou apagado. Em um perfil compartilhado, outras pessoas que o usam podem ver o placar. Você pode apagá-lo na tela inicial ou nas configurações de dados do site do navegador.</p>
+<p>Copiar texto coloca uma cópia na área de transferência do dispositivo. Abrir o rascunho envia ao X o texto pré-preenchido — placar, perfil público do autor e endereço da página quando hospedada — antes de você decidir se publica. Você pode revisar, editar ou fechar o compositor. Consulte a <a href="https://x.com/en/privacy" target="_blank" rel="noopener noreferrer">Política de Privacidade do X</a>.</p>
+<p>Hospedagem: GitHub Pages, com página pública. O código do jogo não inclui ferramenta de análise nem pixel de rastreamento. O GitHub informa que processa dados de uso do serviço, como endereço IP, informações do dispositivo e da sessão e data e horário das solicitações, além de dados de uso do site, como origem da visita, páginas vistas e links clicados. Consulte a <a href="https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement" target="_blank" rel="noopener noreferrer">Política de Privacidade do GitHub</a> para os detalhes do tratamento feito pela plataforma.</p>
+</details>
+<footer>
+<p><b>Precisa de apoio agora?</b> Para apoio emocional, o <a href="tel:188">CVV atende pelo 188</a> gratuitamente, 24 horas. Em uma emergência, ligue para o <a href="tel:192">SAMU, 192</a>, ou procure uma UPA. <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/suicidio-prevencao" target="_blank" rel="noopener noreferrer">Orientações do Ministério da Saúde</a> · <a href="https://cvv.org.br/" target="_blank" rel="noopener noreferrer">CVV</a>.</p>
+<p>Travessia · jogo educativo</p>
+</footer>
+</main>
+<script>
+const CFG={handle:"@pedromiorini"};
+// Em cada lista, a 1ª opção é a mais adequada ao contexto didático; a ordem muda a cada rodada.
+const R=[
+ {c:"Você acaba de perder o emprego.",t:"Perdi o emprego. Sou um fracasso.",
+  d:["Rotulação","Leitura mental","Previsão do futuro"],
+  b:["Perdi um emprego. Isso dói, mas é um acontecimento, não define quem eu sou.","Sou mesmo um fracasso, só falta admitir.","Isso nem deveria me afetar."],
+  a:["Hoje: atualizar o currículo por 20 minutos e avisar uma pessoa de confiança.","Me isolar até resolver tudo sozinho.","Planejar os próximos dez anos inteiros esta noite."],
+  w:["Rotulação: transformar um fato em uma identidade (“sou um fracasso”).","Uma alternativa pode reconhecer a dor sem negar o acontecimento nem generalizá-lo.","Um passo pequeno e concreto pode ser mais manejável do que isolamento ou um plano enorme."]},
+ {c:"Uma pessoa importante não responde desde a manhã.",t:"Ainda não respondeu. Talvez tenha desistido de mim.",
+  d:["Leitura mental","Tudo ou nada","Desqualificação do positivo"],
+  b:["Posso estar interpretando. A pessoa pode estar ocupada; se eu quiser, posso perguntar com calma.","Está tudo bem, eu me preocupo à toa.","Ela me odeia e eu mereço."],
+  a:["Esperar um pouco e mandar uma frase calma e aberta: “Como está seu dia?”","Mandar dez mensagens até a pessoa responder.","Remoer em silêncio por dias."],
+  w:["Leitura mental: tratar uma suposição sobre o que outra pessoa pensa como se fosse um fato.","Trocar certeza por hipótese pode abrir espaço para conferir o que está acontecendo.","Uma mensagem calma pode abrir conversa; pressão ou silêncio prolongado não são as únicas opções."]},
+ {c:"Você errou um número no relatório.",t:"Errei de novo. Eu nunca faço nada direito.",
+  d:["Generalização excessiva","Catastrofização","Rotulação"],
+  b:["Errei um número. Posso corrigir e criar uma checagem para reduzir a chance de repetir.","Nunca vou prestar para este trabalho.","Erro não existe; o relatório estava perfeito."],
+  a:["Corrigir o número e pedir uma revisão rápida a um colega.","Esconder o erro e torcer para ninguém ver.","Pedir demissão antes que me mandem embora."],
+  w:["Generalização excessiva: tirar uma conclusão ampla (“nunca”) a partir de um caso.","Uma resposta equilibrada reconhece o erro e considera o que pode ser corrigido.","Corrigir e pedir revisão são passos concretos para lidar com o problema descrito."]},
+ {c:"Um amigo pergunta: “E aí, tudo bem mesmo?”",t:"Se eu contar como estou, vão me achar fraco.",
+  d:["Leitura mental","Previsão do futuro","Generalização excessiva"],
+  b:["Não sei como meu amigo vai reagir. Posso decidir quanto quero contar e observar como a conversa acontece.","Todo mundo vai me julgar, melhor calar.","Estou ótimo, não preciso de ninguém."],
+  a:["Responder: “Na real, tá pesado. Posso te ligar hoje à noite?”","Mudar de assunto e rir.","Escrever um desabafo enorme e mandar de madrugada."],
+  w:["Leitura mental: prever o julgamento de outra pessoa sem ter essa informação.","Você pode escolher se quer compartilhar e quanto; não precisa contar tudo.","Combinar um horário pode dar mais espaço para uma conversa com calma."]},
+ {c:"Em uma separação, um advogado fala sobre a convivência com os filhos.",t:"Vou perder meus filhos de qualquer jeito. Nem adianta tentar.",
+  d:["Previsão do futuro","Desqualificação do positivo","Tudo ou nada"],
+  b:["Não sei o resultado. Posso buscar informação e cuidar do que está ao meu alcance.","Já está decidido, melhor desistir.","Vai ser fácil, não preciso me preparar."],
+  a:["Perguntar ao advogado quais são os próximos passos e como manter contato de forma adequada.","Parar de ligar para eles para não sofrer.","Brigar por mensagem com a outra pessoa responsável."],
+  w:["Previsão do futuro: tratar um receio sobre o que acontecerá como certeza.","O resultado depende do contexto; buscar informação ajuda a separar o que se sabe do que se teme.","O próximo passo pode ser pedir orientação jurídica específica e manter uma comunicação respeitosa."]},
+ {c:"Um projeto deu certo e te elogiaram.",t:"Foi sorte. Qualquer um faria.",
+  d:["Desqualificação do positivo","Catastrofização","Leitura mental"],
+  b:["Deu certo e posso reconhecer também o que fiz para contribuir, sem exagerar.","Foi só sorte e nunca mais acontece.","Sou o melhor de todos, ponto."],
+  a:["Anotar duas coisas que fiz e que contribuíram para o resultado.","Mudar de assunto sempre que me elogiam.","Prometer entregar o dobro na semana que vem."],
+  w:["Desqualificação do positivo: descartar uma evidência favorável como se ela não contasse.","Uma leitura equilibrada considera o que deu certo sem transformar isso em certeza absoluta.","Registrar ações concretas pode ajudar a lembrar o que funcionou neste caso."]}
+];
+const PASSOS=[["Que distorção pode estar presente?","d"],["Qual pensamento considera melhor o contexto?","b"],["Qual primeiro passo cabe no seu dia?","a"]];
+let S;
+const $=s=>document.querySelector(s),app=$("#app");
+const shuf=a=>{a=a.map((t,i)=>({t,ok:i===0}));for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let audioCtx=null,somLigado=true,sonsAtivos=[];
+function somControles(){return `<div class="som-linha"><button class="alt" id="som" type="button" aria-pressed="${somLigado}">${somLigado?"Sons: ligados":"Sons: desligados"}</button></div>`}
+function iniciarAudio(){if(!somLigado)return null;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!audioCtx)audioCtx=new C();if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});return audioCtx}
+function configurarSom(){const b=$("#som");if(!b)return;b.setAttribute("aria-pressed",String(somLigado));b.setAttribute("aria-label",somLigado?"Sons suaves ligados; desligar":"Sons suaves desligados; ligar");b.textContent=somLigado?"Sons: ligados":"Sons: desligados";b.onclick=()=>{somLigado=!somLigado;if(somLigado)iniciarAudio();else pararSons();configurarSom()}}
+function registrarSom(no){sonsAtivos.push(no);no.onended=()=>{sonsAtivos=sonsAtivos.filter(x=>x!==no)}}
+function pararSons(){const ativos=sonsAtivos;sonsAtivos=[];ativos.forEach(no=>{try{no.stop()}catch(e){}})}
+function tocarTom(freq,delay,duracao,volume,freqFinal){const c=iniciarAudio();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+delay;o.type="sine";o.frequency.setValueAtTime(freq,t);if(freqFinal)o.frequency.linearRampToValueAtTime(freqFinal,t+duracao);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(volume,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+duracao);o.connect(g);g.connect(c.destination);registrarSom(o);o.start(t);o.stop(t+duracao+.03)}
+function tocarResposta(acertou){if(!somLigado)return;if(acertou){tocarTom(523.25,0,.15,.018);tocarTom(659.25,.09,.19,.016)}else{tocarTom(392,0,.2,.014)}}
+function tocarRespiracao(fase,duracao){const c=iniciarAudio();if(!c)return;const t=c.currentTime,entra=fase==="inspire",buffer=c.createBuffer(1,Math.ceil(c.sampleRate*duracao),c.sampleRate),dados=buffer.getChannelData(0);for(let i=0;i<dados.length;i++)dados[i]=(Math.random()*2-1)*.25;const ruido=c.createBufferSource(),filtro=c.createBiquadFilter(),g=c.createGain(),o=c.createOscillator(),go=c.createGain();ruido.buffer=buffer;filtro.type="lowpass";filtro.Q.value=.5;filtro.frequency.setValueAtTime(entra?320:900,t);filtro.frequency.linearRampToValueAtTime(entra?850:260,t+duracao);g.gain.setValueAtTime(entra?.0001:.012,t);g.gain.linearRampToValueAtTime(entra?.012:.0001,t+duracao);ruido.connect(filtro);filtro.connect(g);g.connect(c.destination);o.type="sine";o.frequency.setValueAtTime(entra?205:310,t);o.frequency.linearRampToValueAtTime(entra?290:185,t+duracao);go.gain.setValueAtTime(entra?.0001:.008,t);go.gain.linearRampToValueAtTime(entra?.008:.0001,t+duracao);o.connect(go);go.connect(c.destination);registrarSom(ruido);registrarSom(o);ruido.start(t);ruido.stop(t+duracao+.03);o.start(t);o.stop(t+duracao+.03)}
+function tocarInterface(){if(somLigado)tocarTom(740,0,.055,.008)}
+function tocarConfirmacao(){if(somLigado){tocarTom(659,0,.09,.012);tocarTom(784,.08,.12,.011)}}
+app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled||!somLigado||b.classList.contains("opt")||b.id==="cp")return;tocarInterface()});
+function foco(){const h=app.querySelector("h1,h2");if(h){h.tabIndex=-1;h.focus()}}
+function lerRecorde(){try{const n=Number(localStorage.getItem("travessia"));return Number.isInteger(n)&&n>=0&&n<=18?n:0}catch(e){return 0}}
+function inicio(){
+ const rec=lerRecorde();
+ app.innerHTML=`${somControles()}<h1>Travessia</h1>
+ <p>Seis situações do dia a dia. Em cada uma, três escolhas: observar o pensamento, considerar outra leitura e escolher um primeiro passo. Há também uma pausa opcional de respiração.</p>
+ <p>Estimativa: cerca de 4 minutos, variando com o ritmo de leitura; a pausa opcional dura aproximadamente 40 segundos e pode ser pulada. Não é necessário criar conta para jogar.</p>
+ <p>O melhor resultado de partidas completas, sem situações puladas, fica no armazenamento local deste navegador, associado à origem (site) em que o jogo estiver aberto, até ser substituído por um resultado maior ou apagado. Em um perfil compartilhado, outras pessoas podem ver o placar. O jogo não o envia automaticamente a um servidor.</p>
+ ${rec?`<p>Recorde local: <strong>${rec}/18</strong>, de uma partida completa.</p><button class="alt" id="apagarRecorde" type="button">Apagar recorde local</button>`:`<p>Ainda não há recorde local salvo.</p>`}
+ <p>O jogo não envia automaticamente suas respostas ao servidor. Copiar texto o coloca na área de transferência; abrir o rascunho envia ao X o texto pré-preenchido com o placar, o perfil público do autor e o endereço da página quando hospedada. Isso ocorre antes de publicar; você pode revisar, editar ou fechar o compositor.</p>
+ <p>Esta atividade educativa não é teste psicológico, avaliação pessoal, diagnóstico ou tratamento e não mede nem monitora saúde mental. Você pode pular uma situação; a pontuação é apenas do jogo. A experiência usa sons suaves, que podem ser desligados a qualquer momento.</p>
+ <button class="go" id="b">Começar</button>`;
+ configurarSom();$("#b").onclick=()=>{iniciarAudio();S={r:0,p:0,pts:[0,0,0],respondidas:[0,0,0],puladas:0,fezPausa:false};rodada()};foco();
+ const apagar=$("#apagarRecorde");if(apagar)apagar.onclick=()=>{if(!window.confirm("Apagar o recorde local deste site neste navegador?"))return;try{localStorage.removeItem("travessia")}catch(e){window.alert("Não foi possível apagar o recorde neste navegador.");return}inicio()};
+}
+function rodada(){
+ if(S.r===3&&!S.pausou){S.pausou=1;return pausa()}
+ if(S.r>=R.length)return fim();
+ S.p=0;passo();
+}
+function passo(){
+ const x=R[S.r],[q,k]=PASSOS[S.p];
+ S.op=shuf(x[k]);
+ const pct=Math.round((S.r*3+S.p)/(R.length*3)*100);
+ app.innerHTML=`${somControles()}<div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso"><i style="width:${pct}%"></i></div>
+ <p class="sit" id="ctx">Situação ${S.r+1} de ${R.length}: ${x.c}</p>
+ <div class="thought ${S.p>=2?"new":""}" id="th">“${S.p>=2?x.b[0]:x.t}”</div>
+ <h2 id="q" aria-describedby="ctx th">${q}</h2>
+ <ul class="opts">${S.op.map((o,i)=>`<li><button class="opt" data-i="${i}">${o.t}</button></li>`).join("")}</ul>
+ <div id="fb" class="fb" role="status" aria-live="polite"></div><div id="acao"></div><button class="alt" id="skip">Pular esta situação</button>`;
+ configurarSom();app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>responder(+b.dataset.i));
+ $("#skip").onclick=pular;
+ foco();
+}
+function pular(){S.puladas++;S.r++;rodada()}
+function responder(i){
+ const x=R[S.r],ok=S.op[i].ok;
+ tocarResposta(ok);
+ app.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(S.op[j].ok)b.classList.add("ok");else if(j===i)b.classList.add("no")});
+ $("#skip").remove();
+ S.respondidas[S.p]++;if(ok)S.pts[S.p]++;
+ const ult=S.p===2&&S.r===R.length-1;
+ $("#fb").classList.toggle("bad",!ok);$("#fb").innerHTML=`<b>${ok?"Essa opção combina com o objetivo do exercício.":"Outra possibilidade neste exemplo."}</b> ${x.w[S.p]}`;
+ $("#acao").innerHTML=`<button class="go" id="n">${ult?"Ver resumo":"Continuar"}</button>`;
+ if(S.p===1)$("#th").textContent="“"+x.b[0]+"”",$("#th").classList.add("new");
+ $("#n").onclick=()=>{if(S.p<2){S.p++;passo()}else{S.r++;rodada()}};$("#n").focus();
+}
+let tm=[];
+function limparTimers(){tm.forEach(clearTimeout);tm=[]}
+function pausa(){
+ app.innerHTML=`${somControles()}<h2>Pausa opcional de respiração</h2><p>Metade do caminho. Se for confortável, inspire suavemente por 4 segundos e expire devagar por 6. Quatro ciclos, cerca de 40 segundos. Não prenda nem force o ar; você pode pular ou parar e voltar à respiração natural. O som cresce e clareia ao inspirar e recua suavemente ao expirar.</p><div class="ring" id="ring" aria-hidden="true"></div><div class="cta" id="cta" role="status" aria-live="polite">Quando quiser, comece ou pule.</div><div class="tabs"><button class="go" id="ini">Começar</button><button class="alt" id="pul">Pular</button></div>`;
+ configurarSom();$("#pul").onclick=()=>{limparTimers();pararSons();rodada()};
+ $("#ini").onclick=()=>{$("#ini").disabled=true;let c=0;
+  const ciclo=()=>{if(c++>=4){S.fezPausa=true;$("#cta").textContent="Pausa concluída.";tm.push(setTimeout(rodada,1200));return}
+   $("#cta").textContent="Inspire suavemente";$("#ring").className="ring in";tocarRespiracao("inspire",4);
+   tm.push(setTimeout(()=>{$("#cta").textContent="Expire devagar";$("#ring").className="ring out";tocarRespiracao("expire",6);tm.push(setTimeout(ciclo,6000))},4000))};
+  ciclo()};
+ foco();
+}
+function shareURL(){
+ const canonical=document.querySelector('link[rel="canonical"]')?.href;
+ if(canonical)return canonical;
+ if(location.protocol==="https:"||location.protocol==="http:")return location.origin+location.pathname;
+ return "";
+}
+function resultadoTexto(t){
+ const respostas=S.respondidas.reduce((a,b)=>a+b,0),placar=respostas?`${t}/${respostas} pontos entre as perguntas respondidas`:"não respondi perguntas",link=shareURL();
+ return `Completei a Travessia: ${placar}, no jogo educativo de reflexão. ${CFG.handle}${link?" "+link:""}`;
+}
+async function copiar(texto){
+ if(navigator.clipboard&&typeof navigator.clipboard.writeText==="function"){try{await navigator.clipboard.writeText(texto);return true}catch(e){}}
+ let ta;
+ try{ta=document.createElement("textarea");ta.value=texto;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.left="-9999px";ta.style.top="0";document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);return !!(document.execCommand&&document.execCommand("copy"))}catch(e){return false}finally{if(ta)ta.remove()}
+}
+function selecionarCopiaManual(texto){const caixa=$("#copyFallback"),area=$("#copyText");area.value=texto;caixa.hidden=false;area.focus();area.select();area.setSelectionRange(0,area.value.length)}
+function fim(){
+ const t=S.pts.reduce((a,b)=>a+b,0),respondidas=S.respondidas.reduce((a,b)=>a+b,0),proporcao=respondidas?t/respondidas:0;
+ try{const atual=lerRecorde();if(S.puladas===0&&respondidas===18&&t>atual)localStorage.setItem("travessia",String(t))}catch(e){}
+ const msg=!respondidas?"Você pulou todas as situações. Pode voltar quando quiser; não há nota sobre você aqui.":proporcao>=15/18?"Você encontrou muitas das opções priorizadas pelo jogo; o contexto real pode pedir outras respostas.":proporcao>=10/18?"Você praticou observar pensamentos e considerar alternativas; o contexto real também importa.":"Este resultado é apenas do jogo. Ele não mede sua saúde mental nem seu potencial.";
+ const placar=respondidas?`${t}/${respondidas}`:"—";
+ const taxa=S.respondidas.map((n,i)=>n?`${S.pts[i]}/${n}`:"—");
+ const txt=resultadoTexto(t);
+ app.innerHTML=`${somControles()}<h2>Travessia concluída</h2><div class="thought new">${msg}</div><p class="q">Resultado do jogo: ${placar} pontos entre as perguntas respondidas.</p>
+ <div class="res"><div><strong>${taxa[0]}</strong>Observar</div><div><strong>${taxa[1]}</strong>Equilibrar</div><div><strong>${taxa[2]}</strong>Agir</div></div>
+ <p>Os números mostram respostas dadas em cada parte, não uma avaliação pessoal. Situações puladas não entram nos resultados por habilidade. ${S.puladas?`Você pulou ${S.puladas} situação(ões).`:""}</p>
+ <p>Uma pergunta para levar consigo: “Que outras explicações existem e qual pequeno passo combina com o que importa para mim?”</p>
+ <div class="tabs"><button class="go" id="x">Abrir rascunho no X</button><button class="alt" id="cp">Copiar texto</button><button class="alt" id="rp">Jogar de novo</button></div><p id="ok" role="status" aria-live="polite"></p><div class="copy-manual" id="copyFallback" hidden><label for="copyText"><b>Texto para copiar manualmente</b></label><textarea id="copyText" rows="5" readonly></textarea><p>O texto está selecionado. Use a opção Copiar do seu dispositivo.</p></div>
+ <p>O texto copiado ou pré-preenchido contém o placar desta partida, o perfil público do autor (${CFG.handle}) e, quando hospedada, o endereço da página sem parâmetros ou fragmentos. Abrir o rascunho envia esse texto ao X antes da confirmação de publicação; a cópia vai para a área de transferência. O jogo não publica por conta própria.</p>`;
+ configurarSom();$("#x").onclick=()=>{const url="https://x.com/intent/tweet?text="+encodeURIComponent(txt);window.open(url,"_blank","noopener,noreferrer")};
+ $("#cp").onclick=async()=>{const ok=await copiar(txt);if(ok){$("#copyFallback").hidden=true;$("#ok").textContent="Texto copiado para a área de transferência.";tocarConfirmacao()}else{$("#ok").textContent="A cópia automática não foi permitida; o texto foi selecionado para cópia manual.";selecionarCopiaManual(txt)}};
+ $("#rp").onclick=inicio;foco();
+}
+inicio();
+</script>
+</body>
+</html>
